@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>stack operations · push pop display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0a0c1a 0%, #12162e 40%, #090d1a 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(100, 140, 255, 0.1);
+      border-radius: 50%;
+      animation: floatUp 18s infinite ease-in;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      15% { opacity: 0.3; }
+      85% { opacity: 0.06; }
+      100% { transform: translateY(-12vh) scale(1.5); opacity: 0; }
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 750px;
+    }
+
+    .glass-panel {
+      background: rgba(13, 16, 28, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 2.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 40px 70px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(70, 120, 255, 0.18), inset 0 0 40px rgba(70, 100, 255, 0.05);
+      padding: 2.2rem 2.2rem 2.5rem;
+      transition: all 0.3s ease;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 700;
+      font-size: 2.2rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #d0ddff, #8098ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.2rem;
+    }
+    h1 i {
+      background: none;
+      -webkit-text-fill-color: #6088ff;
+      filter: drop-shadow(0 6px 14px #3f60d0);
+    }
+
+    .subtitle {
+      color: #9aacdd;
+      margin-bottom: 1.8rem;
+      font-size: 0.95rem;
+      border-left: 3px solid #6088ff;
+      padding-left: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stack-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.3rem;
+      gap: 1rem;
+    }
+
+    .badge-group {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #181e38;
+      border-radius: 2rem;
+      padding: 0.5rem 1.3rem;
+      color: #ccdbff;
+      font-weight: 500;
+      font-size: 0.85rem;
+      border: 1px solid rgba(100, 140, 255, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(5px);
+      transition: 0.2s;
+    }
+    .badge i { color: #7090ff; }
+
+    .sound-toggle {
+      background: #1e2642;
+      border: 2px solid #6088ff;
+      padding: 0.5rem 1.3rem;
+      border-radius: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 0 18px rgba(80, 120, 255, 0.3);
+    }
+    .sound-toggle:hover {
+      box-shadow: 0 0 28px rgba(90, 140, 255, 0.6);
+    }
+
+    .visualization-section {
+      background: #070a16;
+      border-radius: 2rem;
+      padding: 1.4rem 1.2rem;
+      margin: 1.2rem 0 1.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 10px 20px rgba(0,0,0,0.7);
+    }
+
+    .bar-chart-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.6rem;
+      min-height: 200px;
+      max-height: 260px;
+      flex-wrap: wrap;
+    }
+
+    .bar-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      animation: barPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes barPop {
+      0% { opacity: 0; transform: scaleY(0.2); }
+      100% { opacity: 1; transform: scaleY(1); }
+    }
+
+    .bar {
+      width: 38px;
+      background: linear-gradient(180deg, #507fff 0%, #1f3ea0 100%);
+      border-radius: 0.6rem 0.6rem 0.3rem 0.3rem;
+      min-height: 10px;
+      transition: height 0.3s ease, background 0.2s;
+      box-shadow: 0 0 22px rgba(65, 105, 255, 0.8);
+    }
+    .bar.top-bar {
+      background: linear-gradient(180deg, #ffb443 0%, #c5741a 100%);
+      box-shadow: 0 0 28px #ffaa33dd;
+    }
+    .bar-value { font-weight: 600; color: #eef3ff; }
+    .bar-index { font-size: 0.7rem; color: #8590b8; }
+
+    .control-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+      justify-content: center;
+      margin: 1.2rem 0 0.8rem;
+    }
+
+    .btn {
+      background: #1a203a;
+      border: none;
+      padding: 0.8rem 1.4rem;
+      border-radius: 2.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #dce5ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.07);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+    }
+    .btn:hover { background: #2b365a; border-color: #6088ff; transform: translateY(-2px); }
+    .push-btn { background: #1a2e52; border-color: #3560c0; }
+    .pop-btn { background: #4a3528; border-color: #b8703b; }
+    .display-btn { background: #2a3a28; border-color: #4a8a3b; }
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: #0f1427;
+      border-radius: 2.5rem;
+      padding: 0.2rem 0.2rem 0.2rem 1.2rem;
+      border: 1px solid #35406b;
+    }
+    .input-group input {
+      background: transparent;
+      border: none;
+      padding: 0.7rem 0.2rem;
+      width: 75px;
+      color: white;
+      font-weight: 500;
+      outline: none;
+    }
+    .message-area {
+      margin-top: 1rem;
+      background: #161d35;
+      border-radius: 2rem;
+      padding: 0.7rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #cbd6f5;
+      border: 1px solid #2e3d64;
+    }
+
+    .empty-visual {
+      color: #4f5d88;
+      padding: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="bg-particles" id="particlesContainer"></div>
+
+<div class="main-container">
+  <div class="glass-panel">
+    <h1>
+      <i class="fas fa-layer-group"></i> STACK OPERATIONS
+    </h1>
+    <div class="subtitle">
+      <i class="fas fa-microchip"></i> USING ARRAY · PUSH / POP / DISPLAY
+    </div>
+
+    <div class="stack-meta">
+      <div class="badge-group">
+        <div class="badge">
+          <i class="fas fa-database"></i> <span>MAX: 7</span>
+        </div>
+        <div class="badge">
+          <i class="fas fa-map-pin"></i> <span id="currentTopLabel">TOP = -1</span>
+        </div>
+        <div class="badge">
+          <i class="fas fa-clock"></i> OPS: <span id="opCounter">0</span>
+        </div>
+      </div>
+      <div id="soundToggleBtn" class="sound-toggle" title="toggle sound effects">
+        <i class="fas fa-volume-up" id="soundIcon"></i> <span id="soundLabel">SOUND ON</span>
+      </div>
+    </div>
+
+    <div class="visualization-section">
+      <div style="color:#8f9dd0; font-size:0.8rem; margin-bottom:0.6rem; display: flex; justify-content: space-between;">
+        <span><i class="fas fa-chart-bar"></i> THE ELEMENTS IN STACK</span>
+        <span style="font-size:0.75rem;">PRESS NEXT CHOICE</span>
+      </div>
+      <div class="bar-chart-container" id="barChartContainer">
+        <div class="empty-visual"><i class="fas fa-inbox"></i> THE STACK IS EMPTY</div>
+      </div>
+    </div>
+
+    <div class="control-grid">
+      <div class="input-group">
+        <input type="number" id="pushValue" placeholder="val" value="42">
+        <button class="btn push-btn" id="pushBtn"><i class="fas fa-arrow-up"></i> PUSH</button>
+      </div>
+      <button class="btn pop-btn" id="popBtn"><i class="fas fa-arrow-down"></i> POP</button>
+      <button class="btn display-btn" id="displayBtn"><i class="fas fa-eye"></i> DISPLAY</button>
+    </div>
+
+    <div class="message-area" id="messageBox">
+      <i class="fas fa-terminal"></i> <span id="statusText">1.PUSH  2.POP  3.DISPLAY  4.EXIT</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- stack state -----
+    const MAX = 7;
+    let stack = new Array(MAX).fill(0);
+    let top = -1;
+    const n = 7;
+    let operationCount = 0;
+    let soundEnabled = true;
+
+    // DOM elements
+    const barChartContainer = document.getElementById('barChartContainer');
+    const pushBtn = document.getElementById('pushBtn');
+    const popBtn = document.getElementById('popBtn');
+    const displayBtn = document.getElementById('displayBtn');
+    const pushValueInput = document.getElementById('pushValue');
+    const statusText = document.getElementById('statusText');
+    const currentTopLabel = document.getElementById('currentTopLabel');
+    const opCounterSpan = document.getElementById('opCounter');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    // ----- Web Audio API sound engine -----
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (audioCtx) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        soundEnabled = false;
+        updateSoundButtonUI();
+      }
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) initAudioContext();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(frequency, type = 'sine', duration = 0.14, volume = 0.19) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function soundPush() {
+      playTone(660, 'sine', 0.11, 0.2);
+      setTimeout(() => playTone(880, 'sine', 0.09, 0.17), 55);
+    }
+
+    function soundPop() {
+      playTone(520, 'triangle', 0.13, 0.2);
+      setTimeout(() => playTone(390, 'triangle', 0.13, 0.18), 60);
+    }
+
+    function soundDisplay() {
+      playTone(1000, 'sine', 0.07, 0.12);
+    }
+
+    function soundError() {
+      playTone(160, 'triangle', 0.22, 0.15);
+    }
+
+    function soundOverflow() {
+      playTone(180, 'sawtooth', 0.24, 0.14);
+    }
+
+    function soundUnderflow() {
+      playTone(150, 'triangle', 0.2, 0.14);
+    }
+
+    // ----- UI refresh -----
+    function refreshUI() {
+      updateBarChart();
+      updateLabels();
+    }
+
+    function updateLabels() {
+      currentTopLabel.textContent = `TOP = ${top}`;
+      opCounterSpan.textContent = operationCount;
+    }
+
+    function updateBarChart() {
+      barChartContainer.innerHTML = '';
+      if (top < 0) {
+        barChartContainer.innerHTML = '<div class="empty-visual"><i class="fas fa-inbox"></i> THE STACK IS EMPTY</div>';
+        return;
+      }
+      let maxAbs = 1;
+      for (let i = 0; i <= top; i++) maxAbs = Math.max(maxAbs, Math.abs(stack[i]));
+      const maxHeight = 160;
+      for (let i = 0; i <= top; i++) {
+        const val = stack[i];
+        const heightRatio = maxAbs === 0 ? 0.2 : (Math.abs(val) / maxAbs);
+        const barHeight = Math.max(14, heightRatio * maxHeight);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bar-wrapper';
+        const barDiv = document.createElement('div');
+        barDiv.className = 'bar';
+        if (i === top) barDiv.classList.add('top-bar');
+        barDiv.style.height = barHeight + 'px';
+        const valSpan = document.createElement('span');
+        valSpan.className = 'bar-value';
+        valSpan.textContent = val;
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'bar-index';
+        idxSpan.textContent = `[${i}]`;
+        wrapper.appendChild(valSpan);
+        wrapper.appendChild(barDiv);
+        wrapper.appendChild(idxSpan);
+        barChartContainer.appendChild(wrapper);
+      }
+    }
+
+    function incrementOp() {
+      operationCount++;
+      opCounterSpan.textContent = operationCount;
+    }
+
+    function setStatus(icon, msg) {
+      statusText.innerHTML = msg;
+      const iconEl = document.querySelector('#messageBox i');
+      if (iconEl) iconEl.className = `fas ${icon}`;
+    }
+
+    // ----- stack operations -----
+    function pushOperation() {
+      ensureAudioContext();
+      if (top >= n - 1) {
+        setStatus('fa-triangle-exclamation', '🔴 STACK IS OVERFLOW');
+        soundOverflow();
+        refreshUI();
+        return;
+      }
+      let raw = pushValueInput.value.trim();
+      let x = parseInt(raw, 10);
+      if (isNaN(x)) x = 0;
+      top++;
+      stack[top] = x;
+      incrementOp();
+      soundPush();
+      setStatus('fa-check-circle', `✅ PUSHED ${x} · TOP = ${top}`);
+      refreshUI();
+    }
+
+    function popOperation() {
+      ensureAudioContext();
+      if (top <= -1) {
+        setStatus('fa-circle-exclamation', '⚠️ STACK IS UNDERFLOW');
+        soundUnderflow();
+        refreshUI();
+        return;
+      }
+      const popped = stack[top];
+      top--;
+      incrementOp();
+      soundPop();
+      setStatus('fa-sign-out-alt', `🔽 THE POPPED ELEMENTS IS ${popped} · TOP = ${top}`);
+      refreshUI();
+    }
+
+    function displayOperation() {
+      ensureAudioContext();
+      if (top >= 0) {
+        soundDisplay();
+        let elementsStr = '';
+        for (let i = top; i >= 0; i--) {
+          elementsStr += stack[i];
+          if (i > 0) elementsStr += ', ';
+        }
+        setStatus('fa-list', `📋 THE ELEMENTS IN STACK: ${elementsStr} · PRESS NEXT CHOICE`);
+      } else {
+        soundError();
+        setStatus('fa-inbox', '📭 THE STACK IS EMPTY');
+      }
+      refreshUI();
+    }
+
+    // sound toggle
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateSoundButtonUI();
+      if (soundEnabled) {
+        ensureAudioContext();
+        playTone(900, 'sine', 0.07, 0.1);
+      }
+    }
+
+    function updateSoundButtonUI() {
+      if (soundEnabled) {
+        soundIcon.className = 'fas fa-volume-up';
+        soundLabel.textContent = 'SOUND ON';
+        soundToggleBtn.style.borderColor = '#6088ff';
+      } else {
+        soundIcon.className = 'fas fa-volume-mute';
+        soundLabel.textContent = 'SOUND OFF';
+        soundToggleBtn.style.borderColor = '#5a5a7a';
+      }
+    }
+
+    // event listeners
+    pushBtn.addEventListener('click', pushOperation);
+    popBtn.addEventListener('click', popOperation);
+    displayBtn.addEventListener('click', displayOperation);
+    soundToggleBtn.addEventListener('click', toggleSound);
+    pushValueInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') pushOperation();
+    });
+
+    // background particles
+    function createParticles() {
+      const container = document.getElementById('particlesContainer');
+      for (let i=0; i<30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random()*70+25;
+        p.style.width = size+'px';
+        p.style.height = size+'px';
+        p.style.left = Math.random()*100+'%';
+        p.style.animationDelay = Math.random()*16+'s';
+        p.style.animationDuration = 14+Math.random()*16+'s';
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    document.body.addEventListener('click', function initAudioOnce() {
+      ensureAudioContext();
+    }, { once: true });
+
+    refreshUI();
+    setStatus('fa-power-off', '⚡ 1.PUSH  2.POP  3.DISPLAY  4.EXIT');
+    updateSoundButtonUI();
+  })();
+</script>
+</body>
+</html>
